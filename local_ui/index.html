@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چت محلی — Ollama</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121821; --panel2:#182230; --line:#22303f;
+    --text:#e6edf3; --muted:#8b9bb0; --accent:#3fb950; --accent2:#2ea043;
+    --user:#1f6feb; --danger:#f85149; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #16202c 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:"Segoe UI","Vazirmatn",Tahoma,system-ui,sans-serif;
+    display:flex;flex-direction:column;height:100dvh;
+  }
+  header{
+    display:flex;align-items:center;gap:10px;padding:12px 16px;
+    border-bottom:1px solid var(--line);background:rgba(18,24,33,.85);
+    backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap;
+  }
+  .brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 3px rgba(248,81,73,.15)}
+  .dot.on{background:var(--accent);box-shadow:0 0 0 3px rgba(63,185,80,.15)}
+  select,input[type=text],textarea{
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px;outline:none;
+  }
+  select:focus,input:focus,textarea:focus{border-color:#3d5a7a}
+  .spacer{flex:1}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer;user-select:none;
+  }
+  .chip input{accent-color:var(--accent)}
+  #log{
+    flex:1;overflow-y:auto;padding:20px 16px 8px;display:flex;flex-direction:column;
+    gap:14px;scroll-behavior:smooth;
+  }
+  .row{display:flex;gap:10px;max-width:900px;width:100%;margin:0 auto}
+  .row.user{flex-direction:row-reverse}
+  .avatar{
+    width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:grid;place-items:center;
+    font-size:14px;font-weight:700;background:var(--panel2);border:1px solid var(--line)
+  }
+  .row.user .avatar{background:rgba(31,111,235,.15);border-color:rgba(31,111,235,.4)}
+  .row.bot .avatar{background:rgba(63,185,80,.12);border-color:rgba(63,185,80,.35)}
+  .bubble{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;line-height:1.85;font-size:14.5px;white-space:pre-wrap;
+    word-break:break-word;max-width:calc(100% - 46px);position:relative;
+  }
+  .row.user .bubble{background:rgba(31,111,235,.10);border-color:rgba(31,111,235,.35)}
+  .bubble code{
+    background:#0a1017;border:1px solid var(--line);border-radius:6px;padding:1px 5px;
+    font-family:Consolas,monospace;font-size:13px;direction:ltr;display:inline-block
+  }
+  .bubble pre{
+    background:#0a1017;border:1px solid var(--line);border-radius:10px;padding:12px;
+    overflow-x:auto;direction:ltr;text-align:left;margin:8px 0;white-space:pre
+  }
+  .bubble pre code{border:0;background:none;padding:0}
+  .meta{font-size:11px;color:var(--muted);margin-top:6px;display:flex;gap:10px;align-items:center}
+  .meta button{
+    background:none;border:0;color:var(--muted);cursor:pointer;font-size:11px;
+    font-family:inherit;padding:0
+  }
+  .meta button:hover{color:var(--text)}
+  .think{
+    font-size:12.5px;color:var(--muted);border-right:3px solid var(--line);
+    padding:4px 10px;margin-bottom:8px;white-space:pre-wrap;max-height:220px;overflow:auto;display:none
+  }
+  .think.show{display:block}
+  .cursor::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--accent)}
+  @keyframes blink{50%{opacity:0}}
+  footer{
+    border-top:1px solid var(--line);padding:12px 16px 14px;background:rgba(18,24,33,.9);
+    backdrop-filter:blur(8px)
+  }
+  .composer{display:flex;gap:10px;max-width:900px;margin:0 auto;align-items:flex-end}
+  textarea{
+    flex:1;resize:none;min-height:48px;max-height:180px;padding:13px 14px;line-height:1.6;font-size:14.5px
+  }
+  .btn{
+    border:0;border-radius:12px;padding:12px 18px;font-family:inherit;font-size:14px;
+    font-weight:600;cursor:pointer;color:#04120a;background:var(--accent);transition:.15s
+  }
+  .btn:hover{background:var(--accent2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.stop{background:var(--danger);color:#fff}
+  .hint{max-width:900px;margin:8px auto 0;color:var(--muted);font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap}
+  .welcome{max-width:900px;margin:8vh auto;text-align:center;color:var(--muted)}
+  .welcome h2{color:var(--text);font-size:20px;margin:0 0 8px}
+  .welcome p{font-size:13.5px;line-height:1.9}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .examples button{
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:9px 12px;font-family:inherit;font-size:12.5px;cursor:pointer
+  }
+  .examples button:hover{border-color:#3d5a7a}
+  .err{color:#ffb4ae;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.3)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot" id="dot"></span> چت محلی Ollama</div>
+  <select id="model" title="مدل"></select>
+  <label class="chip"><input type="checkbox" id="think"> حالت فکر کردن</label>
+  <select id="tokens" title="حداکثر طول پاسخ">
+    <option value="256">پاسخ کوتاه</option>
+    <option value="512" selected>معمولی</option>
+    <option value="1024">بلند</option>
+    <option value="2048">خیلی بلند</option>
+  </select>
+  <div class="spacer"></div>
+  <button class="chip" id="newchat" style="border-radius:10px">🗑 گفتگوی جدید</button>
+</header>
+
+<div id="log">
+  <div class="welcome" id="welcome">
+    <h2>سلام 👋</h2>
+    <p>این رابط مستقیم به Ollama روی سیستم خودت وصل است. هیچ داده‌ای بیرون نمی‌رود.<br>
+       Enter بفرست، Shift+Enter خط جدید.</p>
+    <div class="examples">
+      <button>یک ایمیل کوتاه برای درخواست مرخصی بنویس</button>
+      <button>این متن را به انگلیسی ترجمه کن: هوش مصنوعی متن‌باز</button>
+      <button>یک تابع پایتون برای خواندن فایل CSV بنویس</button>
+      <button>تفاوت VLESS و VMess چیست؟</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="composer">
+    <textarea id="input" placeholder="پیامت را بنویس…" rows="1"></textarea>
+    <button class="btn" id="send">ارسال</button>
+  </div>
+  <div class="hint">
+    <span>مدل: <b id="mnow">—</b></span>
+    <span>سرعت: <b id="speed">—</b></span>
+    <span>وضعیت: <b id="status">آماده</b></span>
+    <span style="color:#6b7a8d">اگر Ollama خاموش باشد، چراغ قرمز می‌ماند.</span>
+  </div>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const log = $('#log'), input = $('#input'), sendBtn = $('#send');
+let messages = [], controller = null, busy = false;
+
+// ── ابزار ───────────────────────────────────────────────────────────────────
+const esc = (s) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function md(text){
+  const parts = text.split(/```/);
+  let out = '';
+  parts.forEach((p, i) => {
+    if (i % 2 === 1) {
+      const body = p.replace(/^[a-zA-Z0-9+#-]*\n/, '');
+      out += '<pre><code>' + esc(body.replace(/\n$/, '')) + '</code></pre>';
+    } else {
+      out += esc(p)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    }
+  });
+  return out;
+}
+
+function scrollDown(){ log.scrollTop = log.scrollHeight; }
+
+function setStatus(t){ $('#status').textContent = t; }
+
+// ── سرور ────────────────────────────────────────────────────────────────────
+async function loadModels(){
+  const sel = $('#model');
+  try{
+    const r = await fetch('/api/tags');
+    if(!r.ok) throw new Error('bad');
+    const d = await r.json();
+    const names = (d.models || []).map(m => m.name);
+    if(!names.length) throw new Error('empty');
+    sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    const saved = localStorage.getItem('model');
+    if(saved && names.includes(saved)) sel.value = saved;
+    $('#dot').classList.add('on');
+    $('#mnow').textContent = sel.value;
+    setStatus('متصل');
+  }catch(e){
+    $('#dot').classList.remove('on');
+    sel.innerHTML = '<option>—</option>';
+    setStatus('Ollama خاموش است');
+  }
+}
+
+$('#model').addEventListener('change', e => {
+  localStorage.setItem('model', e.target.value);
+  $('#mnow').textContent = e.target.value;
+});
+
+// ── نمایش پیام ──────────────────────────────────────────────────────────────
+function addRow(role, text = ''){
+  $('#welcome')?.remove();
+  const row = document.createElement('div');
+  row.className = 'row ' + (role === 'user' ? 'user' : 'bot');
+  row.innerHTML = `
+    <div class="avatar">${role === 'user' ? 'شما' : 'AI'}</div>
+    <div class="bubble">
+      <div class="think"></div>
+      <div class="body"></div>
+      <div class="meta"></div>
+    </div>`;
+  row.querySelector('.body').innerHTML = md(text);
+  log.appendChild(row);
+  scrollDown();
+  return row;
+}
+
+// ── ارسال ───────────────────────────────────────────────────────────────────
+async function send(){
+  const text = input.value.trim();
+  if(!text || busy) return;
+
+  const model = $('#model').value;
+  if(model === '—'){ alert('اول Ollama را باز کن (آیکون کنار ساعت).'); return; }
+
+  input.value = ''; input.style.height = 'auto';
+  messages.push({role:'user', content:text});
+  addRow('user', text);
+
+  const row = addRow('bot', '');
+  const body = row.querySelector('.body');
+  const thinkBox = row.querySelector('.think');
+  const meta = row.querySelector('.meta');
+  body.classList.add('cursor');
+
+  busy = true; sendBtn.textContent = 'توقف'; sendBtn.classList.add('stop');
+  setStatus('در حال نوشتن…');
+  controller = new AbortController();
+  const t0 = performance.now();
+  let answer = '', reasoning = '', tokens = 0;
+
+  try{
+    const res = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages,
+        think: $('#think').checked,
+        options: { num_predict: parseInt($('#tokens').value, 10), num_ctx: 8192 }
+      })
+    });
+
+    if(!res.ok){
+      const e = await res.json().catch(() => ({error:'خطای نامشخص'}));
+      throw new Error(e.error || ('HTTP ' + res.status));
+    }
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+
+    while(true){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, {stream:true});
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for(const line of lines){
+        if(!line.trim()) continue;
+        let o; try{ o = JSON.parse(line); }catch{ continue; }
+        if(o.error) throw new Error(o.error);
+        if(o.thinking){ reasoning += o.thinking; thinkBox.textContent = reasoning; }
+        if(o.content){
+          answer += o.content;
+          tokens++;
+          body.innerHTML = md(answer);
+          scrollDown();
+        }
+      }
+    }
+  }catch(err){
+    if(err.name === 'AbortError'){
+      answer += answer ? '\n\n⏹ متوقف شد.' : '⏹ متوقف شد.';
+      body.innerHTML = md(answer);
+    }else{
+      body.classList.remove('cursor');
+      body.classList.add('err');
+      body.textContent = 'خطا: ' + err.message +
+        '\n\nبررسی کن: Ollama باز است؟ مدل نصب است؟ (ollama list)';
+      setStatus('خطا');
+    }
+  }finally{
+    busy = false; controller = null;
+    sendBtn.textContent = 'ارسال'; sendBtn.classList.remove('stop');
+    body.classList.remove('cursor');
+    if(answer) messages.push({role:'assistant', content:answer});
+
+    if(reasoning){
+      thinkBox.classList.add('show');
+      const t = document.createElement('button');
+      t.textContent = 'نمایش فکر کردن';
+      t.onclick = () => thinkBox.classList.toggle('show');
+      meta.appendChild(t);
+    }
+    if(answer){
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      const rate = (tokens / Math.max(0.1, secs)).toFixed(1);
+      $('#speed').textContent = rate + ' tok/s';
+      meta.innerHTML += `<span>${tokens} توکن · ${secs} ثانیه</span>`;
+      const cp = document.createElement('button');
+      cp.textContent = 'کپی';
+      cp.onclick = () => { navigator.clipboard.writeText(answer); cp.textContent = 'کپی شد ✓'; };
+      meta.appendChild(cp);
+      setStatus('آماده');
+    }
+    scrollDown();
+    input.focus();
+  }
+}
+
+// ── رویدادها ────────────────────────────────────────────────────────────────
+sendBtn.onclick = () => busy ? controller?.abort() : send();
+
+input.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+});
+
+$('#newchat').onclick = () => {
+  messages = [];
+  log.querySelectorAll('.row').forEach(r => r.remove());
+  $('#speed').textContent = '—';
+  if(!document.querySelector('.welcome')){
+    const w = document.createElement('div');
+    w.className = 'welcome'; w.id = 'welcome';
+    w.innerHTML = '<h2>گفتگوی جدید</h2><p>هر چه می‌خواهی بپرس.</p>';
+    log.appendChild(w);
+  }
+  input.focus();
+};
+
+document.querySelectorAll('.examples button').forEach(b => {
+  b.onclick = () => { input.value = b.textContent; input.focus(); };
+});
+
+loadModels();
+input.focus();
+setInterval(loadModels, 15000);   // اگر Ollama را روشن/خاموش کردی
+</script>
+</body>
+</html>

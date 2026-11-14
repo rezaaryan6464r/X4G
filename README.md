@@ -50,4 +50,19 @@
 
 ---
 
+## 📚 منابع هوش مصنوعی متن‌باز
+
+راهنمای سه منبع متن‌باز (Hugging Face، Ollama، LangChain) همراه با روش استفاده و نمونه‌کدهای قابل اجرا:
+
+- ⚡ [شروع سریع در ۵ دقیقه](docs/quickstart.fa.md)
+- 📖 [docs/open-source-ai-resources.fa.md](docs/open-source-ai-resources.fa.md)
+- 🖥️ [رابط گرافیکی چت محلی (بدون ترمینال)](local_ui/README.md)
+- 🧪 [examples/ollama_chat.py](examples/ollama_chat.py) · [examples/hf_search.py](examples/hf_search.py) · [examples/langchain_rag.py](examples/langchain_rag.py)
+
+```bash
+python3 examples/ollama_chat.py --stream "سلام"
+```
+
+---
+
 <p align="center">X4G Gateway · پشتیبانی: <a href="https://t.me/Farajian2004f">@Farajian2004f</a></p>
