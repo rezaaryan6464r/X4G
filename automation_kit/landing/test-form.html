@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>فرم تست — ورک‌فلوی ۰۱</title>
+<style>
+  body{margin:0;background:#08111f;color:#e7eefb;font-family:Tahoma,system-ui,sans-serif;line-height:1.9}
+  .box{max-width:520px;margin:40px auto;background:#101c30;border:1px solid #1e2e47;border-radius:16px;padding:24px}
+  h1{font-size:18px;margin:0 0 6px}
+  p{color:#93a4bd;font-size:12.5px;margin:0 0 18px}
+  label{display:block;font-size:12.5px;color:#93a4bd;margin:12px 0 6px}
+  input,textarea{width:100%;box-sizing:border-box;background:#0b1729;border:1px solid #1e2e47;color:#e7eefb;
+                 border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px}
+  button{margin-top:16px;width:100%;border:0;border-radius:12px;padding:12px;font-family:inherit;font-size:14px;
+         font-weight:700;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#818cf8);color:#05121f}
+  #out{margin-top:14px;font-size:12.5px;white-space:pre-wrap;color:#34d399}
+  code{background:#0b1729;padding:2px 6px;border-radius:6px;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>فرم تست لید</h1>
+  <p>آدرس وبهوک n8n خودت را در کد پایین عوض کن:
+    <code>const WEBHOOK = "http://localhost:5678/webhook/lead";</code>
+  </p>
+  <form id="f">
+    <label>نام</label><input name="name" required placeholder="مثلاً سارا محمدی" />
+    <label>موبایل</label><input name="phone" required placeholder="0912…" />
+    <label>پیام</label><textarea name="message" rows="3" placeholder="می‌خواهم قیمت خدمات را بدانم"></textarea>
+    <label>منبع</label><input name="source" value="test-form" />
+    <button type="submit">ارسال تست</button>
+  </form>
+  <div id="out"></div>
+</div>
+<script>
+const WEBHOOK = "http://localhost:5678/webhook/lead";  // ← اینجا را عوض کن
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = document.getElementById("out");
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  out.textContent = "⏳ در حال ارسال…";
+  try {
+    const res = await fetch(WEBHOOK, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    out.textContent = "✅ ارسال شد (HTTP " + res.status + ")\n" +
+      "حالا در n8n → Executions ببین ورک‌فلو اجرا شده و پیام تلگرام/ردیف شیت ساخته شده است.";
+  } catch (err) {
+    out.textContent = "❌ خطا: " + err.message +
+      "\nنکته: اگر n8n روی سرور دیگری است، همان آدرس را بگذار و مطمئن شو ورک‌فلو فعال (Active) است.";
+  }
+});
+</script>
+</body>
+</html>

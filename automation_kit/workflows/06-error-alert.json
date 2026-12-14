@@ -1,0 +1,43 @@
+{
+  "name": "۶) هشدار خطا به تلگرام (Error Trigger)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b6a6c0d1-0001-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [-220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// این ورک‌فلو را در «Settings → Error Workflow» هر ورک‌فلوی دیگر انتخاب کن\nconst e = items[0].json;\nconst wf = e.workflow?.name || 'نامشخص';\nconst node = e.execution?.lastNodeExecuted || e.execution?.error?.node?.name || '-';\nconst msg = e.execution?.error?.message || 'خطای نامشخص';\nconst url = e.execution?.url || '';\nconst text = [\n  '🚨 خطا در اتوماسیون',\n  `🔹 ورک‌فلو: ${wf}`,\n  `🔸 نود: ${node}`,\n  `❗️ پیام: ${String(msg).slice(0, 300)}`,\n  url ? `🔗 ${url}` : '',\n  '⏰ ' + new Date().toLocaleString('fa-IR'),\n].filter(Boolean).join('\\n');\nreturn [{ json: { text } }];"
+      },
+      "id": "b6a6c0d1-0002-4000-8000-000000000002",
+      "name": "ساخت پیام هشدار",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "b6a6c0d1-0003-4000-8000-000000000003",
+      "name": "اطلاع به تلگرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Error Trigger": { "main": [[{ "node": "ساخت پیام هشدار", "type": "main", "index": 0 }]] },
+    "ساخت پیام هشدار": { "main": [[{ "node": "اطلاع به تلگرام", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
