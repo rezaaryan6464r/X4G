@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Money Pack — کارگاه درآمد از هوش مصنوعی</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a2e; --panel2:#182238; --line:#24304d;
+    --text:#e8edf9; --muted:#94a3b8; --accent:#38bdf8; --accent2:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1e2a4a 0%,var(--bg) 55%);
+       color:var(--text);font-family:"Vazirmatn","Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.9}
+  a{color:var(--accent)}
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+         background:rgba(11,16,32,.82);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .bar{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px rgba(56,189,248,.25)}
+  .brand b{font-size:18px} .brand small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+  .badge{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;
+        font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.off{background:var(--err)}
+  main{padding:22px 0 60px}
+  .grid{display:grid;grid-template-columns:280px 1fr 320px;gap:18px;align-items:start}
+  @media (max-width:1180px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+  .svc{display:flex;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent;
+       transition:.15s;align-items:flex-start}
+  .svc:hover{background:var(--panel2);border-color:var(--line)}
+  .svc.on{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(167,139,250,.12));border-color:#31527d}
+  .svc .t{font-size:14px;font-weight:600} .svc .d{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .price{margin-inline-start:auto;font-size:11px;color:var(--accent);white-space:nowrap}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+  textarea,input,select{width:100%;background:#0d1526;border:1px solid var(--line);color:var(--text);
+        border-radius:12px;padding:11px 13px;font-family:inherit;font-size:13.5px;line-height:1.9;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:130px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-family:inherit;font-size:14px;font-weight:700;
+       cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06101f}
+  .btn:disabled{opacity:.55;cursor:progress}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn.sm{padding:7px 12px;font-size:12px;border-radius:10px}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .hint{font-size:11.5px;color:var(--muted)}
+  #out{margin-top:16px;background:#0d1526;border:1px solid var(--line);border-radius:12px;padding:16px;
+       min-height:240px;max-height:520px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:2}
+  #out h1,#out h2,#out h3{font-size:15px;margin:14px 0 6px;color:#bfe3ff}
+  #out code{background:#182238;padding:1px 5px;border-radius:6px;font-size:12px}
+  #out hr{border-color:var(--line)}
+  .note{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;
+        background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a;display:none}
+  .err{padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(248,113,113,.12);
+       border:1px solid rgba(248,113,113,.4);color:#fecaca;display:none;margin-top:10px}
+  .qrow{display:grid;grid-template-columns:1fr 64px 28px;gap:8px;align-items:center;margin-bottom:8px}
+  .qrow input{padding:7px 9px;font-size:12.5px}
+  .x{background:transparent;border:0;color:var(--err);cursor:pointer;font-size:16px}
+  .totals{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:13px}
+  .totals div{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .big{font-size:16px;font-weight:800;color:var(--ok)}
+  .strike{text-decoration:line-through;color:var(--muted);font-size:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;background:#0d1526;padding:5px;border-radius:12px}
+  .tab{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--panel2);color:var(--text);font-weight:700}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1c2740}
+  .kv:last-child{border:0}
+  code.keys{display:block;background:#0d1526;border:1px solid var(--line);border-radius:10px;
+            padding:9px 11px;font-size:11.5px;color:#bfe3ff;overflow:auto;white-space:pre;margin:8px 0}
+  .sec{display:none} .sec.on{display:block}
+  .lead{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  .steps{font-size:12.5px;padding-inline-start:18px;margin:8px 0}
+  .steps li{margin-bottom:6px}
+  .money{background:linear-gradient(135deg,rgba(52,211,153,.12),rgba(56,189,248,.08));border:1px solid #24564a;
+         border-radius:12px;padding:12px;font-size:12.5px;margin-top:10px}
+  footer{color:var(--muted);font-size:11.5px;text-align:center;padding:20px 0 40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo">🧰</div>
+    <div class="brand">
+      <b>AI Money Pack</b>
+      <small>سرویس‌های هوش مصنوعی آماده‌ی فروش — متن‌باز، محلی، بدون وابستگی</small>
+    </div>
+    <div class="badge">
+      <span class="pill"><span class="dot" id="d-engine"></span><span id="engine-label">در حال بررسی موتور…</span></span>
+      <span class="pill">🚪 حالت <span id="key-mode">دمو</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- ستون سرویس‌ها -->
+    <aside class="card">
+      <h2>۱. سرویس را انتخاب کن</h2>
+      <div id="services"></div>
+      <div class="hint" style="margin-top:12px;line-height:1.8">
+        هر سرویس یک «محصول قابل فروش» است. قیمت‌ها در
+        <code>ai_pack/services.py</code> قابل تغییرند.
+      </div>
+    </aside>
+
+    <!-- ستون اجرا -->
+    <section class="card">
+      <h2>۲. ورودی بده و خروجی بگیر</h2>
+      <div id="svc-head">
+        <div style="font-weight:700;font-size:15px" id="svc-title">—</div>
+        <div class="hint" id="svc-tagline"></div>
+      </div>
+
+      <div id="f-context" style="display:none">
+        <label>متن مرجع / سند مشتری (context)</label>
+        <textarea id="context" placeholder="متن قرارداد، FAQ، مستندات محصول یا هر چیزی که پاسخ باید از آن استخراج شود…"></textarea>
+      </div>
+
+      <label id="label-text">متن ورودی</label>
+      <textarea id="text" placeholder="بریف مشتری، متن خام، پست یا ایمیل را اینجا بگذار…"></textarea>
+
+      <div class="row">
+        <div><label>موضوع / کلمه کلیدی</label><input id="topic" placeholder="مثلاً: قیمت طراحی سایت ۱۴۰۴" /></div>
+        <div><label>لحن</label>
+          <select id="tone">
+            <option>حرفه‌ای و روان</option><option>دوستانه و محاوره‌ای</option>
+            <option>فنی و دقیق</option><option>تبلیغاتی و کوتاه</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="run">تولید خروجی ⚡</button>
+        <button class="btn ghost sm" id="demo">نمونه پر کن</button>
+        <span class="hint" id="cost"></span>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="note" id="note"></div>
+
+      <div id="out">خروجی اینجا نمایش داده می‌شود…</div>
+      <div class="actions">
+        <button class="btn ghost sm" id="copy">کپی خروجی</button>
+        <button class="btn ghost sm" id="download">دانلود .md</button>
+        <span class="hint" id="meta"></span>
+      </div>
+    </section>
+
+    <!-- ستون پول -->
+    <aside class="card">
+      <div class="tabs">
+        <div class="tab on" data-tab="quote">پیش‌فاکتور</div>
+        <div class="tab" data-tab="sell">راهنمای فروش</div>
+        <div class="tab" data-tab="keys">API و کردیت</div>
+      </div>
+
+      <div class="sec on" id="sec-quote">
+        <p class="lead">با همین محاسبه‌گر، قیمت را به مشتری بده و پیش‌فاکتور بساز. تخفیف پکیج خودکار حساب می‌شود.</p>
+        <div id="qrows"></div>
+        <div class="actions" style="margin-top:4px">
+          <select id="qsvc" class="btn ghost sm" style="padding:8px;flex:1"></select>
+          <button class="btn sm" id="qadd">افزودن +</button>
+        </div>
+        <div class="totals" id="qtotals"></div>
+        <button class="btn ghost sm" id="qcopy" style="margin-top:10px">کپی متن پیش‌فاکتور</button>
+      </div>
+
+      <div class="sec" id="sec-sell">
+        <p class="lead">چهار مسیر درآمدی که با همین پک، بدون سرمایه شروع می‌شوند.</p>
+        <div class="money">
+          <b>۱) گیگ فریلنسی (سریع‌ترین)</b>
+          <ul class="steps">
+            <li>در Fiverr/Upwork/Ponisha سه گیگ بساز: «مقاله سئوشده فارسی»، «پرسش از اسناد», «بسته شبکه اجتماعی».</li>
+            <li>هر سفارش = همان سرویس این پک. شروع با ۵–۹ دلار، بعد از ۱۰ نظر ۳ برابر کن.</li>
+          </ul>
+        </div>
+        <div class="money">
+          <b>۲) فروش به کسب‌وکار محلی</b>
+          <ul class="steps">
+            <li>۲۰ کسب‌وکار (کلینیک، آموزشگاه، فروشگاه) را لیست کن.</li>
+            <li>ایمیل «سرویس email» را با نام خودشان بساز و بفرست.</li>
+            <li>پیشنهاد ماهانه: ۴ مقاله + ۸ پست + ۴۰ پاسخ پشتیبانی = یک پکیج تکرارشونده.</li>
+          </ul>
+        </div>
+        <div class="money">
+          <b>۳) API کردیتی (مقیاس‌پذیر)</b>
+          <ul class="steps">
+            <li>از تب «API و کردیت» کلید بساز؛ به ازای هر کلید کردیت بفروش.</li>
+            <li>PACK_REQUIRE_KEY=1 بگذار تا هیچ اجرای بدون کلید ممکن نباشد.</li>
+            <li>مصرف را از /api/usage ببین و صورت‌حساب ماهانه بفرست.</li>
+          </ul>
+        </div>
+        <div class="money">
+          <b>۴) قالب/پک آماده (درآمد غیرفعال)</b>
+          <ul class="steps">
+            <li>همین ریپو را به‌عنوان پک آماده‌ی راه‌اندازی بفروش (نصب + آموزش).</li>
+            <li>لایسنس MIT را نگه دار؛ ارزش در آموزش و پشتیبانی است، نه قفل کد.</li>
+          </ul>
+        </div>
+        <p class="lead" style="margin-top:12px">
+          ⚠️ پیش از فروش: شرایط استفاده‌ی هر مدل را بخوان. مدل‌های Apache-2.0/MIT مثل Qwen و Mistral
+          برای استفاده‌ی تجاری امن‌ترند؛ برخی لایسنس‌ها محدودیت کاربر ماهانه دارند.
+        </p>
+      </div>
+
+      <div class="sec" id="sec-keys">
+        <p class="lead">کلید بساز، کردیت بفروش. برای فعال‌سازی، سرور را با
+          <code>ADMIN_TOKEN=...</code> و <code>PACK_REQUIRE_KEY=1</code> اجرا کن.</p>
+        <label>توکن مدیریت (ADMIN_TOKEN)</label>
+        <input id="adm" type="password" placeholder="مقدار ADMIN_TOKEN" />
+        <div class="row">
+          <div><label>کردیت</label><input id="cr" type="number" value="100" min="1" /></div>
+          <div><label>برچسب مشتری</label><input id="lbl" placeholder="مثلاً: کلینیک نور" /></div>
+        </div>
+        <div class="actions"><button class="btn sm" id="mk">ساخت کلید</button>
+          <button class="btn ghost sm" id="usg">گزارش مصرف</button></div>
+        <div id="keyout"></div>
+        <div class="hint" style="margin-top:10px">هر اجرا از کردیت کلید کم می‌شود (۲ تا ۵ کردیت بر اساس سرویس).</div>
+      </div>
+    </aside>
+  </div>
+  <footer>
+    AI Money Pack · MIT · خروجی مدل را همیشه قبل از تحویل به مشتری بازبینی کن.
+  </footer>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let SERVICES = [], current = "blog", health = null;
+const state = { quote: [] };
+
+const fmt = (n) => Number(n || 0).toLocaleString("fa-IR");
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+/* Markdown سبک → HTML (فقط چیزهای امن) */
+function md(src) {
+  let html = esc(src)
+    .replace(/```json\n([\s\S]*?)```/g, '<pre style="background:#0d1526;padding:10px;border-radius:10px;overflow:auto"><code>$1</code></pre>')
+    .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+    .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^---$/gm, "<hr>")
+    .replace(/^- (.*)$/gm, "• $1")
+    .replace(/^\d+\. (.*)$/gm, (m, t) => m.replace(/^(\d+)\./, "$1."))
+    .replace(/\n/g, "<br>");
+  return html;
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = { ok: false, error: "پاسخ JSON نبود" }; }
+  if (!res.ok || data.ok === false) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+/* ---------------- بوت ---------------- */
+async function boot() {
+  try {
+    health = await api("/api/health");
+    const e = health.engine;
+    const on = e.ollama_reachable || e.openai_base_url;
+    $("#d-engine").className = "dot " + (on ? "ok" : "off");
+    $("#engine-label").textContent = on
+      ? (e.ollama_reachable ? "مدل محلی: " + e.ollama_model : "API: " + e.openai_model)
+      : "حالت آفلاین";
+    $("#key-mode").textContent = health.require_key ? "کلید اجباری" : "دمو (بدون کلید)";
+  } catch (err) {
+    $("#engine-label").textContent = "سرور پاسخ نداد";
+    $("#d-engine").className = "dot off";
+  }
+  try {
+    const data = await api("/api/services");
+    SERVICES = data.services;
+    renderServices();
+  } catch (err) { showErr(err.message); }
+  renderQuote();
+}
+
+function renderServices() {
+  const box = $("#services");
+  box.innerHTML = SERVICES.map((s) => `
+    <div class="svc ${s.id === current ? "on" : ""}" data-id="${s.id}">
+      <div>
+        <div class="t">${esc(s.title)}</div>
+        <div class="d">${esc(s.tagline)}</div>
+      </div>
+      <div class="price">${fmt(s.price_toman)}<br><span style="color:#94a3b8">تومان</span></div>
+    </div>`).join("");
+  box.querySelectorAll(".svc").forEach((el) =>
+    el.addEventListener("click", () => selectService(el.dataset.id)));
+
+  $("#qsvc").innerHTML = SERVICES.map((s) => `<option value="${s.id}">${esc(s.title)} — ${fmt(s.price_toman)}</option>`).join("");
+  selectService(current);
+}
+
+function selectService(id) {
+  current = id;
+  document.querySelectorAll(".svc").forEach((el) => el.classList.toggle("on", el.dataset.id === id));
+  const s = SERVICES.find((x) => x.id === id);
+  if (!s) return;
+  $("#svc-title").textContent = s.title;
+  $("#svc-tagline").textContent = s.tagline + " · واحد فروش: " + s.unit + " · " + fmt(s.price_toman) + " تومان";
+  $("#f-context").style.display = s.needs_context ? "block" : "none";
+  $("#label-text").textContent = s.needs_context ? "پرسش" : "متن ورودی / بریف";
+  $("#text").placeholder = s.needs_context
+    ? "پرسش مشتری را بنویس، مثلاً: شرایط بازگشت کالا چند روز است؟"
+    : "بریف مشتری، متن خام، پست یا ایمیل را اینجا بگذار…";
+  $("#cost").textContent = "هزینه: " + s.credits + " کردیت";
+}
+
+const DEMOS = {
+  blog: "می‌خواهم مقاله‌ای درباره‌ی «هزینه طراحی سایت فروشگاهی در ۱۴۰۴» برای مخاطب صاحبان فروشگاه کوچک بنویسی. لحن ساده، بدون اصطلاح فنی، با مثال واقعی از پروژه‌های کوچک.",
+  social: "محتوای یک وبینار رایگان درباره‌ی «اتوماسیون پشتیبانی مشتری با هوش مصنوعی» که پنجشنبه ساعت ۱۸ برگزار می‌شود. ثبت‌نام از سایت.",
+  seo: "صفحه‌ی خدمات «طراحی سایت فروشگاهی»؛ مزایا: سرعت بالا، اتصال به درگاه، پشتیبانی فارسی. رقبا: سه آژانس بزرگ تهران.",
+  rag: "قوانین بازگشت کالا: تا ۷ روز پس از تحویل، در صورت سالم بودن بسته‌بندی و نداشتن اثر استفاده، امکان بازگشت وجود دارد. هزینه ارسال بازگشت با مشتری است. محصولات سرویس‌های ویژه شامل گارانتی ۱۸ ماهه هستند.",
+  extract: "فاکتور شماره ۱۴۲ — تاریخ ۱۴۰۴/۰۹/۲۱\nمشتری: شرکت آریا تک\nآدرس: تهران، خیابان ولیعصر، پلاک ۱۲\n۱- طراحی رابط کاربری ۴۵,۰۰۰,۰۰۰ تومان\n۲- پشتیبانی سالانه ۱۲,۰۰۰,۰۰۰ تومان\nجمع کل با احتساب مالیات: ۶۳,۸۴۰,۰۰۰ تومان\nپرداخت تا ۱۴۰۴/۱۰/۰۵ — ایمیل: info@ariatech.ir — تلفن ۰۲۱-۸۸۷۷۶۶۵۵",
+  email: "یک آژانس دیجیتال مارکتینگ کوچک در شیراز؛ مدیرش خانم رضایی است. می‌خواهم تولید محتوای ماهانه و اتوماسیون پاسخ‌گویی اینستاگرام را پیشنهاد بدهم.",
+};
+
+function showErr(msg) { const el = $("#err"); el.style.display = "block"; el.textContent = "⚠️ " + msg; }
+function hideErr() { $("#err").style.display = "none"; }
+
+$("#demo").addEventListener("click", () => {
+  const t = DEMOS[current] || "";
+  if (current === "rag") { $("#context").value = t; $("#text").value = "مهلت بازگشت کالا چند روز است و هزینه ارسال با کیست؟"; }
+  else { $("#text").value = t; }
+});
+
+$("#run").addEventListener("click", async () => {
+  hideErr();
+  $("#note").style.display = "none";
+  $("#out").innerHTML = '<span style="color:#94a3b8">⏳ در حال تولید…</span>';
+  const btn = $("#run"); btn.disabled = true;
+  try {
+    const data = await api("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service: current,
+        text: $("#text").value,
+        context: $("#context").value,
+        params: { topic: $("#topic").value, tone: $("#tone").value },
+      }),
+    });
+    $("#out").innerHTML = md(data.text);
+    $("#meta").textContent = `${data.engine} · ${data.elapsed_ms}ms` + (data.billing ? ` · ${data.billing.credits_left} کردیت باقی` : "");
+    if (data.note) { $("#note").style.display = "block"; $("#note").textContent = "ℹ️ " + data.note; }
+  } catch (err) {
+    $("#out").innerHTML = '<span style="color:#94a3b8">—</span>';
+    showErr(err.message);
+  } finally { btn.disabled = false; }
+});
+
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#out").innerText); $("#copy").textContent = "کپی شد ✓";
+        setTimeout(() => ($("#copy").textContent = "کپی خروجی"), 1400); } catch (e) {}
+});
+
+$("#download").addEventListener("click", () => {
+  const blob = new Blob([$("#out").innerText], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ai-pack-${current}.md`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ---------------- تب‌ها ---------------- */
+document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === tab));
+  document.querySelectorAll(".sec").forEach((s) => s.classList.remove("on"));
+  $("#sec-" + tab.dataset.tab).classList.add("on");
+}));
+
+/* ---------------- پیش‌فاکتور ---------------- */
+function renderQuote() {
+  const box = $("#qrows");
+  if (!state.quote.length) {
+    box.innerHTML = '<div class="hint">هنوز آیتمی اضافه نشده. از منوی پایین سرویس انتخاب کن.</div>';
+  } else {
+    box.innerHTML = state.quote.map((r, i) => {
+      const s = SERVICES.find((x) => x.id === r.service);
+      return `<div class="qrow">
+        <div style="font-size:12.5px">${esc(s.title)} <span class="hint">× ${r.qty}</span></div>
+        <input type="number" min="1" value="${r.qty}" data-i="${i}" class="qty" />
+        <button class="x" data-i="${i}">×</button></div>`;
+    }).join("");
+    box.querySelectorAll(".qty").forEach((inp) => inp.addEventListener("input", (e) => {
+      state.quote[+e.target.dataset.i].qty = Math.max(1, +e.target.value || 1); updateQuote();
+    }));
+    box.querySelectorAll(".x").forEach((b) => b.addEventListener("click", () => {
+      state.quote.splice(+b.dataset.i, 1); renderQuote();
+    }));
+  }
+  updateQuote();
+}
+
+async function updateQuote() {
+  try {
+    const data = await api("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: state.quote }) });
+    const q = data.quote;
+    $("#qtotals").innerHTML = `
+      <div><span>جمع (${fmt(q.count)} واحد)</span><span>${fmt(q.subtotal_toman)} تومان</span></div>
+      <div><span>تخفیف پکیج ${fmt(q.discount_pct)}٪</span><span>− ${fmt(q.discount_toman)} تومان</span></div>
+      <div class="big"><span>قابل پرداخت</span><span>${fmt(q.total_toman)} تومان</span></div>
+      <div><span>معادل دلاری</span><span>$${q.total_usd}</span></div>`;
+    state.lastQuote = q;
+  } catch (e) { /* سرور در دسترس نیست */ }
+}
+
+$("#qadd").addEventListener("click", () => {
+  const id = $("#qsvc").value;
+  const found = state.quote.find((r) => r.service === id);
+  if (found) found.qty += 1; else state.quote.push({ service: id, qty: 1 });
+  renderQuote();
+});
+
+$("#qcopy").addEventListener("click", async () => {
+  const q = state.lastQuote;
+  if (!q) return;
+  const lines = ["پیش‌فاکتور خدمات هوش مصنوعی", "—————————————"];
+  q.items.forEach((r) => lines.push(`• ${r.title} × ${r.qty} = ${fmt(r.line_toman)} تومان`));
+  lines.push("—————————————", `جمع: ${fmt(q.subtotal_toman)} تومان`);
+  if (q.discount_toman) lines.push(`تخفیف ${fmt(q.discount_pct)}٪: − ${fmt(q.discount_toman)} تومان`);
+  lines.push(`قابل پرداخت: ${fmt(q.total_toman)} تومان (≈ $${q.total_usd})`,
+             "", "مدت تحویل: ۲۴ تا ۷۲ ساعت | بازبینی: ۱ دور رایگان");
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("#qcopy").textContent = "کپی شد ✓";
+        setTimeout(() => ($("#qcopy").textContent = "کپی متن پیش‌فاکتور"), 1400); } catch (e) {}
+});
+
+/* ---------------- کلید API ---------------- */
+$("#mk").addEventListener("click", async () => {
+  const out = $("#keyout");
+  out.innerHTML = '<div class="hint">در حال ساخت…</div>';
+  try {
+    const data = await api("/api/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Token": $("#adm").value },
+      body: JSON.stringify({ credits: +$("#cr").value, label: $("#lbl").value }),
+    });
+    out.innerHTML = `<div class="kv"><span>کلید</span><span>${fmt(data.key.credits_left)} کردیت</span></div>
+      <code class="keys">${esc(data.key.key)}</code>
+      <div class="hint">این کلید را یک‌بار برای مشتری بفرست؛ سرور فقط همین رشته را ذخیره می‌کند.</div>`;
+  } catch (e) { out.innerHTML = `<div class="err" style="display:block">${esc(e.message)}</div>`; }
+});
+
+$("#usg").addEventListener("click", async () => {
+  const out = $("#keyout");
+  try {
+    const res = await fetch("/api/usage", { headers: { "X-Admin-Token": $("#adm").value } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "خطا");
+    out.innerHTML = `<div class="kv"><span>کلیدها</span><span>${fmt(data.keys)}</span></div>
+      <div class="kv"><span>اجراها</span><span>${fmt(data.runs)}</span></div>
+      <div class="kv"><span>کردیت فروخته‌شده</span><span>${fmt(data.credits_sold)}</span></div>
+      <div class="kv"><span>کردیت مصرف‌شده</span><span>${fmt(data.credits_used)}</span></div>
+      <div class="hint" style="margin-top:8px">${esc(JSON.stringify(data.per_service))}</div>`;
+  } catch (e) { out.innerHTML = `<div class="err" style="display:block">${esc(e.message)}</div>`; }
+});
+
+boot();
+</script>
+</body>
+</html>

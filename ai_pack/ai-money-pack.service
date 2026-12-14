@@ -1,0 +1,20 @@
+[Unit]
+Description=AI Money Pack
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ai_pack
+Environment=PACK_PORT=8099
+Environment=PACK_REQUIRE_KEY=1
+# Environment=ADMIN_TOKEN=change-me
+# Environment=OPENAI_BASE_URL=https://openrouter.ai/api/v1
+# Environment=OPENAI_API_KEY=sk-...
+ExecStart=/usr/bin/python3 /opt/ai_pack/server.py
+Restart=always
+RestartSec=3
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

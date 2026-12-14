@@ -65,4 +65,19 @@ python3 examples/ollama_chat.py --stream "سلام"
 
 ---
 
+## 💰 پک درآمدزایی با هوش مصنوعی (رایگان)
+
+[`ai_pack/`](ai_pack/README.md) یک پک کامل و متن‌باز برای **فروش خدمات AI** است: ۶ سرویس آماده
+(مقاله، بسته‌ی شبکه‌های اجتماعی، سئو، پرسش از اسناد، استخراج JSON، ایمیل فروش) + داشبورد فارسی RTL
++ سیستم کلید API و کردیت + ماشین‌حساب پیش‌فاکتور. بدون `pip install` و بدون کلید اجباری:
+
+```bash
+python3 ai_pack/server.py        # → http://localhost:8099
+```
+
+با Ollama (مدل محلی) بهترین کیفیت را می‌دهد و اگر مدلی در دسترس نباشد، خودکار روی موتور آفلاین
+کار می‌کند. راهنمای درآمد، قیمت‌گذاری و API: [`ai_pack/README.md`](ai_pack/README.md)
+
+---
+
 <p align="center">X4G Gateway · پشتیبانی: <a href="https://t.me/Farajian2004f">@Farajian2004f</a></p>
