@@ -1,0 +1,69 @@
+{
+  "name": "۵) ثبت لید در دیتابیس + اطلاع تلگرام",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-crm",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b5a5c0d1-0001-4000-8000-000000000001",
+      "name": "Webhook لید",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-220, 0],
+      "webhookId": "99999999-8888-4777-8666-555555555555"
+    },
+    {
+      "parameters": {
+        "jsCode": "// امتیازدهی ساده: هرچه اطلاعات کامل‌تر و بودجه بالاتر، لید گرم‌تر\nconst b = items[0].json.body || items[0].json;\nlet score = 0;\nif (b.phone) score += 30;\nif (b.email) score += 20;\nif (b.budget && Number(b.budget) > 0) score += 20;\nif (String(b.message || '').length > 40) score += 15;\nif (b.company) score += 15;\nconst bucket = score >= 70 ? 'hot' : score >= 40 ? 'warm' : 'cold';\nreturn [{\n  json: {\n    name: b.name || 'بدون نام',\n    phone: b.phone || null,\n    email: b.email || null,\n    company: b.company || null,\n    message: b.message || null,\n    source: b.source || 'website',\n    score,\n    bucket,\n    created_at: new Date().toISOString(),\n    summary: `لید ${bucket} — ${b.name || 'بدون نام'} (امتیاز ${score})`,\n  },\n}];"
+      },
+      "id": "b5a5c0d1-0002-4000-8000-000000000002",
+      "name": "امتیازدهی لید",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": { "__rl": true, "value": "public", "mode": "name" },
+        "table": { "__rl": true, "value": "leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b5a5c0d1-0003-4000-8000-000000000003",
+      "name": "ثبت در دیتابیس",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=🧲 {{ $('امتیازدهی لید').item.json.summary }}\n📱 {{ $('امتیازدهی لید').item.json.phone }}\n💬 {{ $('امتیازدهی لید').item.json.message }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "b5a5c0d1-0004-4000-8000-000000000004",
+      "name": "اطلاع به تلگرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Webhook لید": { "main": [[{ "node": "امتیازدهی لید", "type": "main", "index": 0 }]] },
+    "امتیازدهی لید": { "main": [[{ "node": "ثبت در دیتابیس", "type": "main", "index": 0 }]] },
+    "ثبت در دیتابیس": { "main": [[{ "node": "اطلاع به تلگرام", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

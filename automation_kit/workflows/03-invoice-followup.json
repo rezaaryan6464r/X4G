@@ -1,0 +1,66 @@
+{
+  "name": "۳) پیگیری خودکار فاکتورهای معوق",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "days", "daysInterval": 1, "triggerAtHour": 10, "triggerAtMinute": 0 }
+          ]
+        }
+      },
+      "id": "b3a3c0d1-0001-4000-8000-000000000001",
+      "name": "هر روز ساعت ۱۰",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": { "__rl": true, "value": "GOOGLE_SHEET_ID_HERE", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Invoices", "mode": "name" },
+        "options": {}
+      },
+      "id": "b3a3c0d1-0002-4000-8000-000000000002",
+      "name": "خواندن فاکتورها",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ستون‌های انتظاری شیت: email | name | amount | due_date | status\nconst today = new Date();\nconst out = [];\nfor (const item of items) {\n  const r = item.json;\n  if (String(r.status || '').toLowerCase() === 'paid') continue;\n  if (!r.due_date) continue;\n  const due = new Date(r.due_date);\n  if (isNaN(due.getTime())) continue;\n  const days = Math.floor((today - due) / 86400000);\n  if (days < 3) continue;            // فقط سه روز بعد از سررسید\n  const level = days >= 14 ? 'final' : days >= 7 ? 'second' : 'first';\n  const body =\n    level === 'first'\n      ? `سلام ${r.name} عزیز،\\nفاکتور به مبلغ ${Number(r.amount).toLocaleString('fa-IR')} تومان با سررسید ${r.due_date} پرداخت نشده است. اگر پرداخت کرده‌اید، لطفاً رسید را بفرستید تا بررسی کنیم.`\n      : level === 'second'\n      ? `سلام ${r.name} عزیز،\\nیادآوری: فاکتور ${Number(r.amount).toLocaleString('fa-IR')} تومانی از ${days} روز پیش معوق است. لینک پرداخت: [لینک]`\n      : `سلام ${r.name} عزیز،\\nفاکتور ${Number(r.amount).toLocaleString('fa-IR')} تومانی ${days} روز است که پرداخت نشده. برای جلوگیری از توقف سرویس، لطفاً امروز وضعیت را مشخص کنید.`;\n  out.push({ json: { to: r.email, name: r.name, days, level, subject: `یادآوری فاکتور — ${r.name}`, body } });\n}\nreturn out;"
+      },
+      "id": "b3a3c0d1-0003-4000-8000-000000000003",
+      "name": "تشخیص معوق‌ها",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": { "appendAttribution": false }
+      },
+      "id": "b3a3c0d1-0004-4000-8000-000000000004",
+      "name": "ارسال ایمیل پیگیری",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "هر روز ساعت ۱۰": { "main": [[{ "node": "خواندن فاکتورها", "type": "main", "index": 0 }]] },
+    "خواندن فاکتورها": { "main": [[{ "node": "تشخیص معوق‌ها", "type": "main", "index": 0 }]] },
+    "تشخیص معوق‌ها": { "main": [[{ "node": "ارسال ایمیل پیگیری", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

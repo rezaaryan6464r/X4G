@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>اتوماسیون کسب‌وکار — لیدها دیگر گم نمی‌شوند</title>
+<style>
+  :root{
+    --bg:#08111f; --panel:#101c30; --line:#1e2e47; --text:#e7eefb; --muted:#93a4bd;
+    --accent:#22d3ee; --accent2:#818cf8; --ok:#34d399; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;line-height:1.9;color:var(--text);
+       background:radial-gradient(1000px 500px at 85% -10%,#12305a 0%,var(--bg) 60%)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{padding:18px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,17,31,.85);backdrop-filter:blur(12px);z-index:5}
+  .nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05121f}
+  .brand b{font-size:17px} .brand small{display:block;color:var(--muted);font-size:12px}
+  .nav a{margin-inline-start:auto;color:var(--muted);text-decoration:none;font-size:13px;margin-left:14px}
+  .nav a:hover{color:var(--text)}
+  .hero{padding:64px 0 40px;text-align:center}
+  .kicker{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--accent);
+          border-radius:999px;padding:6px 14px;font-size:12.5px;margin-bottom:18px}
+  h1{font-size:clamp(28px,5vw,46px);margin:0 0 14px;line-height:1.35}
+  h1 span{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:16px;max-width:640px;margin:0 auto 26px}
+  .cta{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn{border:0;border-radius:14px;padding:13px 24px;font-family:inherit;font-size:14.5px;font-weight:700;
+       cursor:pointer;text-decoration:none;display:inline-block;
+       background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05121f}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:40px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--accent)}
+  .stat small{color:var(--muted);font-size:12.5px}
+  section{padding:46px 0}
+  h2{font-size:24px;margin:0 0 8px}
+  .lead{color:var(--muted);margin:0 0 24px;font-size:14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:.18s}
+  .card:hover{transform:translateY(-3px);border-color:#2c4a71}
+  .card .ico{font-size:22px;margin-bottom:8px}
+  .card h3{margin:0 0 6px;font-size:16.5px}
+  .card p{margin:0 0 12px;color:var(--muted);font-size:13px;min-height:44px}
+  .price{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);
+         border-top:1px dashed var(--line);padding-top:10px}
+  .price b{color:var(--ok);font-size:13.5px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;top:-14px;inset-inline-start:18px;
+               width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;
+               background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05121f}
+  .step h3{margin:6px 0 6px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:13px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  details summary{cursor:pointer;font-size:14px;font-weight:600}
+  details p{color:var(--muted);font-size:13px;margin:10px 0 0}
+  .band{background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(129,140,248,.1));
+        border:1px solid #24405f;border-radius:var(--radius);padding:28px;text-align:center}
+  .band h2{margin-bottom:6px}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px;text-align:center}
+  @media (max-width:640px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">⚡</div>
+  <div class="brand"><b>اتوماسیون کسب‌وکار</b><small>لیدها و سفارش‌ها، همان لحظه در تلگرام شما</small></div>
+  <a href="#services">خدمات</a>
+  <a href="#how">چطور کار می‌کند</a>
+  <a href="#faq">سؤال‌ها</a>
+  <a class="btn" style="padding:9px 16px;font-size:13px" href="#contact">مشاورهٔ رایگان</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">⏱ زمان پاسخ زیر ۵ دقیقه — بدون استخدام نیرو</div>
+    <h1>لیدها در اینستاگرام و فرم سایت <span>گم نمی‌شوند</span></h1>
+    <p class="sub">هر سفارش و پیام، همان لحظه در تلگرام شما و در یک شیت ثبت می‌شود؛ اگر بی‌پاسخ ماند،
+      خودکار یادآوری می‌رود. بدون تغییر سایت، بدون هزینهٔ ماهانهٔ نرم‌افزار خارجی.</p>
+    <div class="cta">
+      <a class="btn" href="#contact">دموی ۶۰ ثانیه‌ای می‌خواهم</a>
+      <a class="btn ghost" href="#services">دیدن خدمات و قیمت</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>۲ دقیقه</b><small>زمان پاسخ به لید جدید (قبلاً ~۵ ساعت)</small></div>
+      <div class="stat"><b>۰</b><small>لید فراموش‌شده در ماه</small></div>
+      <div class="stat"><b>۳ ثانیه</b><small>ثبت هر سفارش در شیت و تلگرام</small></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <h2>خدمات</h2>
+    <p class="lead">هر خدمت جداگانه یا به‌صورت پکیج ماهانه. راه‌اندازی روی سرور خودتان.</p>
+    <div class="cards">
+      <div class="card"><div class="ico">🔔</div><h3>فرم سایت → تلگرام</h3>
+        <p>هر ثبت فرم، فوری در تلگرام مدیر + یک ردیف در گوگل‌شیت.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۳ تا ۶ میلیون</b></div></div>
+      <div class="card"><div class="ico">📊</div><h3>گزارش فروش شبانه</h3>
+        <p>هر شب ۲۱: گزارش فروش ووکامرس، تعداد سفارش و پرفروش‌ها در تلگرام.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۴ تا ۸ میلیون</b></div></div>
+      <div class="card"><div class="ico">💸</div><h3>پیگیری فاکتور</h3>
+        <p>سه مرحله یادآوری خودکار برای فاکتورهای معوق، با لحن مناسب.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۶ تا ۱۲ میلیون</b></div></div>
+      <div class="card"><div class="ico">🤖</div><h3>پاسخ خودکار تلگرام</h3>
+        <p>سؤالات تکراری (قیمت، ساعت کاری، ارسال) خودکار جواب می‌گیرند.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۶ تا ۱۲ میلیون</b></div></div>
+      <div class="card"><div class="ico">🧲</div><h3>ثبت و امتیازدهی لید</h3>
+        <p>لیدها در دیتابیس ذخیره و بر اساس کامل بودن اطلاعات رتبه‌بندی می‌شوند.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۸ تا ۱۵ میلیون</b></div></div>
+      <div class="card" style="border-color:#2f5b4c"><div class="ico">📦</div><h3>پکیج «رشد لید»</h3>
+        <p>سه سرویس بالا با هم + گزارش هفتگی + پشتیبانی ماهانه.</p>
+        <div class="price"><span>راه‌اندازی</span><b>۱۸ تا ۲۵ میلیون</b></div></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>چطور کار می‌کند</h2>
+    <p class="lead">سه گام، دو روز کاری، بدون تغییر در سایت شما.</p>
+    <div class="steps">
+      <div class="step"><h3>جلسهٔ ۲۰ دقیقه‌ای</h3><p>مسیر فعلی لید/سفارش را می‌بینیم و یک نقطهٔ اصطکاک را انتخاب می‌کنیم.</p></div>
+      <div class="step"><h3>راه‌اندازی روی سرور شما</h3><p>ابزار اتوماسیون روی سرور خودتان نصب می‌شود؛ داده از سیستم شما خارج نمی‌شود.</p></div>
+      <div class="step"><h3>تحویل + آموزش</h3><p>تست با دادهٔ واقعی، آموزش ۳۰ دقیقه‌ای و پشتیبانی ماهانهٔ اختیاری.</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>سؤال‌های متداول</h2>
+    <details><summary>داده‌های ما جای دیگری می‌رود؟</summary>
+      <p>نه. ابزار روی سرور خودتان نصب می‌شود و دسترسی من پس از تحویل حذف می‌شود.</p></details>
+    <details><summary>اگر API تلگرام یا سایت تغییر کند؟</summary>
+      <p>با قرارداد پشتیبانی ماهانه، رفع خطا و به‌روزرسانی انجام می‌شود؛ بدون آن هم راهنمای عیب‌یابی تحویل می‌گیرید.</p></details>
+    <details><summary>چه چیزی لازم دارم؟</summary>
+      <p>یک سرور کوچک (ماهی ~۴۰۰ هزار تومان) و دسترسی مدیر تلگرام یا حساب گوگل. بقیه‌اش کار من است.</p></details>
+    <details><summary>چقدر طول می‌کشد؟</summary>
+      <p>یک ورک‌فلو: ۲ تا ۳ روز کاری. پکیج سه‌سرویسی: حدود یک هفته.</p></details>
+  </section>
+
+  <section id="contact">
+    <div class="band">
+      <h2>دموی ۶۰ ثانیه‌ای، روی دادهٔ خودتان</h2>
+      <p class="lead" style="margin-bottom:18px">یک پیام بدهید؛ ویدیوی کوتاه از همان ورک‌فلوی پیشنهادی برای شما می‌فرستم.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/USERNAME">پیام در تلگرام</a>
+        <a class="btn ghost" href="https://wa.me/989XXXXXXXXX">واتساپ</a>
+      </div>
+      <p class="lead" style="margin:16px 0 0;font-size:12px">جای USERNAME و شماره را با اطلاعات خودت عوض کن.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">این صفحه یک قالب آماده است — بدون وابستگی بیرونی، روی هر هاستی آپلود شود. · استفادهٔ تجاری آزاد</footer>
+</body>
+</html>

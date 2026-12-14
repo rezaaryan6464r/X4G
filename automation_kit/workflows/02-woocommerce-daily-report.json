@@ -1,0 +1,61 @@
+{
+  "name": "۲) گزارش فروش روزانه ووکامرس → تلگرام",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "days", "daysInterval": 1, "triggerAtHour": 21, "triggerAtMinute": 0 }
+          ]
+        }
+      },
+      "id": "b2a2c0d1-0001-4000-8000-000000000001",
+      "name": "هر شب ساعت ۲۱",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-220, 0]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.WC_URL }}/wp-json/wc/v3/orders?per_page=100&status=completed&after={{ $now.minus({ days: 1 }).toISO() }}&consumer_key={{ $env.WC_KEY }}&consumer_secret={{ $env.WC_SECRET }}",
+        "options": {}
+      },
+      "id": "b2a2c0d1-0002-4000-8000-000000000002",
+      "name": "دریافت سفارش‌ها",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// جمع‌بندی سفارش‌های امروز\nconst orders = Array.isArray(items[0]?.json) ? items[0].json : [];\nlet total = 0;\nconst byProduct = {};\nfor (const o of orders) {\n  total += Number(o.total || 0);\n  for (const line of (o.line_items || [])) {\n    const key = line.name || 'نامشخص';\n    byProduct[key] = (byProduct[key] || 0) + Number(line.quantity || 0);\n  }\n}\nconst top = Object.entries(byProduct).sort((a, b) => b[1] - a[1]).slice(0, 5);\nconst report = [\n  '📊 گزارش فروش امروز',\n  `تعداد سفارش: ${orders.length}`,\n  `مجموع فروش: ${total.toLocaleString('fa-IR')} تومان`,\n  '',\n  'پرفروش‌ترین‌ها:',\n  ...top.map(([n, q], i) => `${i + 1}. ${n} — ${q} عدد`),\n].join('\\n');\nreturn [{ json: { orders: orders.length, total, report } }];"
+      },
+      "id": "b2a2c0d1-0003-4000-8000-000000000003",
+      "name": "محاسبه گزارش",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.report }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "b2a2c0d1-0004-4000-8000-000000000004",
+      "name": "ارسال گزارش",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "هر شب ساعت ۲۱": { "main": [[{ "node": "دریافت سفارش‌ها", "type": "main", "index": 0 }]] },
+    "دریافت سفارش‌ها": { "main": [[{ "node": "محاسبه گزارش", "type": "main", "index": 0 }]] },
+    "محاسبه گزارش": { "main": [[{ "node": "ارسال گزارش", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

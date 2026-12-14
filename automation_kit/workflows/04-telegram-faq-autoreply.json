@@ -1,0 +1,46 @@
+{
+  "name": "۴) پاسخ خودکار تلگرام با پاسخ‌های آماده",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "id": "b4a4c0d1-0001-4000-8000-000000000001",
+      "name": "پیام تلگرام",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [-220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// پاسخ‌های آماده — بعد از تحویل، متن‌ها را با اطلاعات واقعی مشتری عوض کن\nconst FAQ = [\n  { keys: ['قیمت', 'هزینه', 'تعرفه', 'چند'], answer: '💰 تعرفه‌ها: [متن تعرفه مشتری]\\nبرای محاسبه دقیق، تعداد/حجم سفارش را بفرستید.' },\n  { keys: ['ساعت', 'وقت', 'بازید', 'کاری'], answer: '🕘 ساعات کاری: شنبه تا پنجشنبه ۹ تا ۱۸ — جمعه‌ها فقط پیام.' },\n  { keys: ['ارسال', 'پست', 'پیک', 'تحویل'], answer: '🚚 ارسال: تهران ۲۴ ساعته، شهرستان ۲ تا ۴ روز کاری. سفارش‌های بالای [مبلغ] ارسال رایگان.' },\n  { keys: ['آدرس', 'کجا', 'نشانی'], answer: '📍 آدرس: [آدرس مشتری] — روی نقشه: [لینک]' },\n  { keys: ['مرجوع', 'گارانتی', 'ضمانت'], answer: '🛡 شرایط مرجوعی و گارانتی: [متن مشتری]' },\n];\nconst msg = items[0].json.message || items[0].json;\nconst text = String(msg.text || '').toLowerCase();\nconst chatId = msg.chat?.id;\nconst found = FAQ.find((f) => f.keys.some((k) => text.includes(k)));\nconst reply = found\n  ? found.answer\n  : '🙏 پیام شما ثبت شد. همکار ما در اولین فرصت (حداکثر ۲ ساعت کاری) پاسخ می‌دهد.';\nreturn [{ json: { chatId, reply, matched: !!found, incoming: text.slice(0, 200) } }];"
+      },
+      "id": "b4a4c0d1-0002-4000-8000-000000000002",
+      "name": "تشخیص پرسش",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.reply }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "b4a4c0d1-0003-4000-8000-000000000003",
+      "name": "ارسال پاسخ",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "پیام تلگرام": { "main": [[{ "node": "تشخیص پرسش", "type": "main", "index": 0 }]] },
+    "تشخیص پرسش": { "main": [[{ "node": "ارسال پاسخ", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

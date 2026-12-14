@@ -1,0 +1,82 @@
+{
+  "name": "۱) فرم سایت → تلگرام + گوگل‌شیت",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1a1c0d1-0001-4000-8000-000000000001",
+      "name": "Webhook (فرم سایت)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-220, 0],
+      "webhookId": "11111111-2222-4333-8444-555555555555"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "name", "value": "={{ $json.body.name || $json.body.نام || 'بدون نام' }}", "type": "string" },
+            { "id": "f2", "name": "phone", "value": "={{ $json.body.phone || $json.body.موبایل || '' }}", "type": "string" },
+            { "id": "f3", "name": "message", "value": "={{ $json.body.message || $json.body.پیام || '' }}", "type": "string" },
+            { "id": "f4", "name": "source", "value": "={{ $json.body.source || 'website' }}", "type": "string" },
+            { "id": "f5", "name": "received_at", "value": "={{ $now.setZone('Asia/Tehran').toFormat('yyyy-LL-dd HH:mm') }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1a1c0d1-0002-4000-8000-000000000002",
+      "name": "یکدست‌سازی فیلدها",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=🔔 لید جدید\n👤 {{ $json.name }}\n📱 {{ $json.phone }}\n💬 {{ $json.message }}\n🕒 {{ $json.received_at }}\n🌐 {{ $json.source }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "id": "b1a1c0d1-0003-4000-8000-000000000003",
+      "name": "ارسال به تلگرام",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [240, -90]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "GOOGLE_SHEET_ID_HERE", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": { "cellFormat": "USER_ENTERED" }
+      },
+      "id": "b1a1c0d1-0004-4000-8000-000000000004",
+      "name": "ثبت در گوگل‌شیت",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [240, 100]
+    }
+  ],
+  "connections": {
+    "Webhook (فرم سایت)": { "main": [[{ "node": "یکدست‌سازی فیلدها", "type": "main", "index": 0 }]] },
+    "یکدست‌سازی فیلدها": {
+      "main": [[
+        { "node": "ارسال به تلگرام", "type": "main", "index": 0 },
+        { "node": "ثبت در گوگل‌شیت", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

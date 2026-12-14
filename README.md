@@ -65,6 +65,23 @@ python3 examples/ollama_chat.py --stream "سلام"
 
 ---
 
+## ⚡ کیت فروش اتوماسیون (n8n)
+
+[`automation_kit/`](automation_kit/README.fa.md) شامل **۵ ورک‌فلوی آمادهٔ ایمپورت n8n** (فرم→تلگرام،
+گزارش فروش ووکامرس، پیگیری فاکتور، پاسخ خودکار تلگرام، ثبت لید در دیتابیس) + مدارک فروش
+(پیام اول، جلسهٔ کشف نیاز، پیشنهادیه و قرارداد) + اسکریپت نصب روی سرور مشتری + صفحهٔ نمونه‌کار.
+
+```bash
+docker volume create n8n_data
+docker run -it --rm -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+bash automation_kit/scripts/import-all.sh     # ایمپورت ورک‌فلوها
+```
+
+روش درآمد و قیمت‌گذاری: [`automation_kit/README.fa.md`](automation_kit/README.fa.md) ·
+تحلیل گزینه‌های گیت‌هاب: [`docs/income-methods.fa.md`](docs/income-methods.fa.md)
+
+---
+
 ## 💰 پک درآمدزایی با هوش مصنوعی (رایگان)
 
 [`ai_pack/`](ai_pack/README.md) یک پک کامل و متن‌باز برای **فروش خدمات AI** است: ۶ سرویس آماده
